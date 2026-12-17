@@ -41,4 +41,10 @@ flutter test
 
 Some tests use personal photos that are not in the repository; they are skipped without them.
 
+## Android builds
+
+The [Android APK workflow](.github/workflows/android.yml) runs the tests, builds an APK, starts it in an emulator, and publishes it under Releases. It runs on every push to `main` that changes the app, or by hand from the Actions tab.
+
+Publishing needs two repository secrets, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` (a PKCS12 keystore with the alias `tensiosnap`). Always keep the same key: Android refuses updates signed with another one.
+
 Design notes are in [PLAN.md](PLAN.md), store texts in [docs/store](docs/store).
