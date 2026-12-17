@@ -1,0 +1,206 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Tension';
+
+  @override
+  String get newMeasurement => 'New measurement';
+
+  @override
+  String get results => 'Results';
+
+  @override
+  String get latestReading => 'Latest reading';
+
+  @override
+  String get noReadingsYet => 'No readings yet. Take your first measurement!';
+
+  @override
+  String get readingTheDisplay => 'Reading the display…';
+
+  @override
+  String get systolic => 'Systolic';
+
+  @override
+  String get diastolic => 'Diastolic';
+
+  @override
+  String get pulse => 'Pulse';
+
+  @override
+  String get sysShort => 'SYS';
+
+  @override
+  String get diaShort => 'DIA';
+
+  @override
+  String get pulseShort => 'PULSE';
+
+  @override
+  String get unitMmHg => 'mmHg';
+
+  @override
+  String get unitPerMin => '/min';
+
+  @override
+  String pulseValue(int value) {
+    return 'Pulse $value/min';
+  }
+
+  @override
+  String get arm => 'Arm';
+
+  @override
+  String get armLeft => 'Left arm';
+
+  @override
+  String get armRight => 'Right arm';
+
+  @override
+  String get left => 'Left';
+
+  @override
+  String get right => 'Right';
+
+  @override
+  String get dateTime => 'Date & time';
+
+  @override
+  String get note => 'Note (optional)';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get newReadingTitle => 'Check the measurement';
+
+  @override
+  String get editReadingTitle => 'Edit reading';
+
+  @override
+  String get deleteConfirmTitle => 'Delete this reading?';
+
+  @override
+  String get deleteConfirmBody => 'This cannot be undone.';
+
+  @override
+  String get ocrPartial => 'Check the values';
+
+  @override
+  String get ocrNone => 'Couldn\'t read the display, please type the values';
+
+  @override
+  String get errorRequired => 'Required';
+
+  @override
+  String errorRange(int min, int max) {
+    return 'Must be between $min and $max';
+  }
+
+  @override
+  String get errorSysNotAboveDia => 'Systolic must be higher than diastolic';
+
+  @override
+  String errorGeneric(String error) {
+    return 'Something went wrong: $error';
+  }
+
+  @override
+  String get readingSaved => 'Reading saved';
+
+  @override
+  String get readingDeleted => 'Reading deleted';
+
+  @override
+  String get period7d => '7 days';
+
+  @override
+  String get period30d => '30 days';
+
+  @override
+  String get period90d => '90 days';
+
+  @override
+  String get periodAll => 'All';
+
+  @override
+  String get exportCsv => 'Export CSV';
+
+  @override
+  String get nothingToExport => 'No readings to export for this period';
+
+  @override
+  String get averages => 'Averages';
+
+  @override
+  String readingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count readings',
+      one: '1 reading',
+      zero: 'No readings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noReadingsForPeriod => 'No readings for this period';
+
+  @override
+  String get refNormal => 'Normal';
+
+  @override
+  String get refHigh => 'High';
+
+  @override
+  String get justNow => 'Just now';
+
+  @override
+  String minutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: 'Yesterday',
+    );
+    return '$_temp0';
+  }
+}

@@ -1,0 +1,60 @@
+import 'dart:ui' show Rect;
+
+/// A piece of recognised text and its bounding box in image coordinates.
+class OcrElement {
+  const OcrElement({required this.text, required this.box});
+
+  final String text;
+  final Rect box;
+
+  @override
+  String toString() => 'OcrElement("$text", $box)';
+}
+
+/// How much the parser trusts its result.
+enum OcrConfidence {
+  /// All three values found via labels and plausible.
+  high,
+
+  /// Some values found or found by layout fallback.
+  partial,
+
+  /// Nothing usable found.
+  none,
+}
+
+/// Values extracted from a monitor photo. Any field may be null.
+class OcrResult {
+  const OcrResult({
+    this.systolic,
+    this.diastolic,
+    this.pulse,
+    required this.confidence,
+  });
+
+  const OcrResult.empty()
+    : systolic = null,
+      diastolic = null,
+      pulse = null,
+      confidence = OcrConfidence.none;
+
+  final int? systolic;
+  final int? diastolic;
+  final int? pulse;
+  final OcrConfidence confidence;
+
+  @override
+  bool operator ==(Object other) =>
+      other is OcrResult &&
+      other.systolic == systolic &&
+      other.diastolic == diastolic &&
+      other.pulse == pulse &&
+      other.confidence == confidence;
+
+  @override
+  int get hashCode => Object.hash(systolic, diastolic, pulse, confidence);
+
+  @override
+  String toString() =>
+      'OcrResult($systolic/$diastolic, pulse: $pulse, ${confidence.name})';
+}
