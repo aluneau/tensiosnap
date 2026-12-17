@@ -20,7 +20,7 @@ A blood-pressure logbook for iPhone and Android that reads the monitor with the 
 ## Status
 
 - iPhone: works, tested on an iPhone 15.
-- Android: the code is there, but it has not been built or tested yet.
+- Android: builds and starts in an emulator. Scanning has not been tested on a real phone yet.
 - Scanning is tuned for one Omron upper-arm monitor. Other models may not be read; typing the values always works.
 
 ## How scanning works

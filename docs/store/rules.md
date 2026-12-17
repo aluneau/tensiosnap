@@ -36,7 +36,7 @@ Do not add coloured zones, alerts, risk levels or advice without reviewing this 
 - [ ] Publish the privacy policy at a public web address.
 - [ ] Apple Developer and Google Play accounts.
 - [ ] Trademark search for "TensioSnap" (INPI, TMview).
-- [ ] Build and test on Android: never done yet.
+- [ ] Test scanning, saving and export on a real Android phone (the app builds and starts in an emulator).
 - [ ] iPad: test and take screenshots, or limit the app to iPhone.
 - [ ] Translate the iOS camera permission text into French.
 - [ ] Google Play feature graphic (1024 × 500) and Android screenshots.
