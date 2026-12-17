@@ -9,6 +9,7 @@ import '../models/reading.dart';
 import '../ocr/ocr_types.dart';
 import '../state/providers.dart';
 import '../state/scanner.dart';
+import 'about_screen.dart';
 import 'confirm_screen.dart';
 import 'format.dart';
 import 'results_screen.dart';
@@ -105,7 +106,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Stack(
       children: [
         Scaffold(
-          appBar: AppBar(title: Text(l10n.appTitle)),
+          appBar: AppBar(
+            title: Text(l10n.appTitle),
+            actions: [
+              IconButton(
+                tooltip: l10n.about,
+                icon: const Icon(Icons.info_outline),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
+                ),
+              ),
+            ],
+          ),
           body: SafeArea(
             child: ListView(
               padding: const EdgeInsets.all(16),

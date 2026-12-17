@@ -46,8 +46,6 @@
   "averages": "Moyennes",
   "readingsCount": "{count, plural, =0{Aucune mesure} =1{1 mesure} other{{count} mesures}}",
   "noReadingsForPeriod": "Aucune mesure sur cette période",
-  "refNormal": "Normale",
-  "refHigh": "Élevée",
   "justNow": "À l'instant",
   "minutesAgo": "{count, plural, =1{Il y a 1 minute} other{Il y a {count} minutes}}",
   "hoursAgo": "{count, plural, =1{Il y a 1 heure} other{Il y a {count} heures}}",
@@ -62,5 +60,7 @@
   "scanPhoto": "Prendre une photo",
   "scanLight": "Lumière",
   "scanDenied": "TensioSnap n'a pas accès à l'appareil photo. Autorisez-le dans les réglages du téléphone, ou saisissez les valeurs.",
-  "scanUnavailable": "L'appareil photo n'est pas disponible. Vous pouvez saisir les valeurs."
+  "scanUnavailable": "L'appareil photo n'est pas disponible. Vous pouvez saisir les valeurs.",
+  "about": "À propos et confidentialité",
+  "medicalNotice": "TensioSnap est un carnet de suivi. L'application ne mesure pas la tension : il vous faut un tensiomètre. Ce n'est pas un dispositif médical et elle ne permet pas de diagnostiquer, traiter, guérir ou prévenir une maladie.\n\nComparez toujours les chiffres lus par l'application avec ceux de votre tensiomètre. Pour tout avis médical, diagnostic ou traitement, consultez un professionnel de santé."
 }

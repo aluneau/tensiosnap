@@ -163,12 +163,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noReadingsForPeriod => 'No readings for this period';
 
   @override
-  String get refNormal => 'Normal';
-
-  @override
-  String get refHigh => 'High';
-
-  @override
   String get justNow => 'Just now';
 
   @override
@@ -244,4 +238,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scanUnavailable =>
       'The camera is not available. You can type the values.';
+
+  @override
+  String get about => 'About and privacy';
+
+  @override
+  String get medicalNotice =>
+      'TensioSnap is a logbook. It does not measure blood pressure: you need a blood-pressure monitor. It is not a medical device and does not diagnose, treat, cure or prevent any medical condition.\n\nAlways compare the numbers read by the app with those on your monitor. Ask a healthcare professional for any medical advice, diagnosis or treatment.';
 }

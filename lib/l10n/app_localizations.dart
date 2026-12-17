@@ -374,18 +374,6 @@ abstract class AppLocalizations {
   /// **'No readings for this period'**
   String get noReadingsForPeriod;
 
-  /// No description provided for @refNormal.
-  ///
-  /// In en, this message translates to:
-  /// **'Normal'**
-  String get refNormal;
-
-  /// No description provided for @refHigh.
-  ///
-  /// In en, this message translates to:
-  /// **'High'**
-  String get refHigh;
-
   /// No description provided for @justNow.
   ///
   /// In en, this message translates to:
@@ -475,6 +463,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The camera is not available. You can type the values.'**
   String get scanUnavailable;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About and privacy'**
+  String get about;
+
+  /// No description provided for @medicalNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'TensioSnap is a logbook. It does not measure blood pressure: you need a blood-pressure monitor. It is not a medical device and does not diagnose, treat, cure or prevent any medical condition.\n\nAlways compare the numbers read by the app with those on your monitor. Ask a healthcare professional for any medical advice, diagnosis or treatment.'**
+  String get medicalNotice;
 }
 
 class _AppLocalizationsDelegate

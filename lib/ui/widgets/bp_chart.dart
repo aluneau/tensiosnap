@@ -13,8 +13,6 @@ class BpColors {
   static const systolic = Color(0xFFE53935);
   static const diastolic = Color(0xFF1E88E5);
   static const pulse = Color(0xFF43A047);
-  static const normalRef = Color(0xFF66BB6A);
-  static const highRef = Color(0xFFFFA726);
 }
 
 const _msPerDay = 86400000.0;
@@ -96,22 +94,19 @@ class BpChart extends StatelessWidget {
           dotData: FlDotData(show: sorted.length <= 60),
         );
 
-    HorizontalLine refLine(
-      double y,
-      Color color,
-      String name,
-      Alignment alignment,
-    ) => HorizontalLine(
+    // Plain numbers in a neutral colour: the app does not judge readings.
+    final refColor = theme.colorScheme.outline;
+    HorizontalLine refLine(double y, Alignment alignment) => HorizontalLine(
       y: y,
-      color: color,
+      color: refColor,
       strokeWidth: 1.5,
       dashArray: const [6, 4],
       label: HorizontalLineLabel(
         show: true,
         alignment: alignment,
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-        style: refLabelStyle?.copyWith(color: color),
-        labelResolver: (line) => '$name ${line.y.toInt()}',
+        style: refLabelStyle?.copyWith(color: refColor),
+        labelResolver: (line) => '${line.y.toInt()}',
       ),
     );
 
@@ -129,20 +124,10 @@ class BpChart extends StatelessWidget {
         ],
         extraLinesData: ExtraLinesData(
           horizontalLines: [
-            refLine(140, BpColors.highRef, l10n.refHigh, Alignment.topRight),
-            refLine(
-              120,
-              BpColors.normalRef,
-              l10n.refNormal,
-              Alignment.topRight,
-            ),
-            refLine(90, BpColors.highRef, l10n.refHigh, Alignment.topRight),
-            refLine(
-              80,
-              BpColors.normalRef,
-              l10n.refNormal,
-              Alignment.bottomRight,
-            ),
+            refLine(140, Alignment.topRight),
+            refLine(120, Alignment.topRight),
+            refLine(90, Alignment.topRight),
+            refLine(80, Alignment.bottomRight),
           ],
         ),
         gridData: FlGridData(

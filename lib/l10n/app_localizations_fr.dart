@@ -166,12 +166,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noReadingsForPeriod => 'Aucune mesure sur cette période';
 
   @override
-  String get refNormal => 'Normale';
-
-  @override
-  String get refHigh => 'Élevée';
-
-  @override
   String get justNow => 'À l\'instant';
 
   @override
@@ -247,4 +241,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get scanUnavailable =>
       'L\'appareil photo n\'est pas disponible. Vous pouvez saisir les valeurs.';
+
+  @override
+  String get about => 'À propos et confidentialité';
+
+  @override
+  String get medicalNotice =>
+      'TensioSnap est un carnet de suivi. L\'application ne mesure pas la tension : il vous faut un tensiomètre. Ce n\'est pas un dispositif médical et elle ne permet pas de diagnostiquer, traiter, guérir ou prévenir une maladie.\n\nComparez toujours les chiffres lus par l\'application avec ceux de votre tensiomètre. Pour tout avis médical, diagnostic ou traitement, consultez un professionnel de santé.';
 }
