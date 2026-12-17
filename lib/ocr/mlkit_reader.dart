@@ -1,10 +1,20 @@
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart' show compute, debugPrint, kDebugMode;
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+
+import 'package:image/image.dart' as img;
 
 import 'ocr_types.dart';
 import 'reading_parser.dart';
+import 'seven_segment.dart';
 
-/// Runs on-device ML Kit text recognition on a photo and parses the result.
+/// Reads a photo of the monitor, entirely on the device.
+///
+/// ML Kit finds the printed labels, then [readSevenSegment] decodes the LCD
+/// digits next to them, which ML Kit itself cannot read. If the labels are not
+/// found, the text ML Kit saw is parsed as a last resort.
 class MlKitReader {
   MlKitReader()
     : _recognizer = TextRecognizer(script: TextRecognitionScript.latin);
@@ -19,7 +29,10 @@ class MlKitReader {
         InputImage.fromFilePath(imagePath),
       );
       final elements = flatten(recognized);
-      final result = parseReading(elements);
+      final bytes = await File(imagePath).readAsBytes();
+      final result =
+          await compute(_decodeDigits, (bytes, elements)) ??
+          _unverified(parseReading(elements));
       if (kDebugMode) {
         // Raw OCR dump: copy these lines into a parser test fixture when a
         // real photo is misread.
@@ -67,3 +80,22 @@ class MlKitReader {
     _recognizer.close();
   }
 }
+
+OcrResult? _decodeDigits((Uint8List, List<OcrElement>) input) {
+  final (bytes, elements) = input;
+  final photo = img.decodeImage(bytes);
+  if (photo == null) return null;
+  // ML Kit reports positions in the upright image.
+  return readSevenSegment(img.bakeOrientation(photo), elements);
+}
+
+/// ML Kit misreads LCD digits, so its own numbers are never "high" confidence:
+/// the confirmation screen then asks the user to check them.
+OcrResult _unverified(OcrResult r) => r.confidence == OcrConfidence.high
+    ? OcrResult(
+        systolic: r.systolic,
+        diastolic: r.diastolic,
+        pulse: r.pulse,
+        confidence: OcrConfidence.partial,
+      )
+    : r;

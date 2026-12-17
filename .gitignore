@@ -50,3 +50,4 @@ app.*.map.json
 
 # Personal sample photos (health data)
 pictures/
+integration_test/*.g.dart

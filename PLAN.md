@@ -51,7 +51,22 @@ test/
 `path_provider`, `share_plus`, `csv`, `fl_chart`, `flutter_riverpod`, `intl`, `flutter_localizations`,
 `shared_preferences` (last-used arm).
 
-### OCR parser strategy (the risky part)
+### How photos are read (updated after testing with real photos)
+ML Kit alone read **0 of the 4** sample photos: it finds the printed labels but not the LCD digits. So:
+1. ML Kit locates the `SYS` / `DIA` / `PULSE` labels (two of three are enough).
+2. `lib/ocr/seven_segment.dart` uses them to straighten the display, removes shadows and reflections, and checks which
+   segments are dark. The digit layout is measured on this Omron model; another monitor needs its own constants.
+3. An unclear row is left empty for the user to type, rather than guessed.
+4. If the labels are not found, the text parser below is used as a fallback, never with `high` confidence.
+
+Check on real photos: `./tool/gen_sample_photos.sh`, then
+`flutter test integration_test/ocr_samples_test.dart -d <device>`.
+
+ML Kit on iOS comes through Swift Package Manager and needs two manual settings, both in the repo:
+`ios/Runner/LatinOCRResources.bundle` (the model; match the plugin's `google-mlkit-swiftpm` version when upgrading)
+and the `-ObjC` linker flag in `ios/Flutter/*.xcconfig`. Without them the app crashes at the first photo.
+
+### Fallback text parser strategy
 ML Kit struggles with seven-segment digits, so the parser must be forgiving:
 1. **Normalize confusables** in candidate tokens: `O o D Q → 0`, `l I i | ! → 1`, `Z z → 2`,
    `S s → 5`, `G b → 6`, `T → 7`, `B → 8`, `g q → 9`; strip spaces inside a token.

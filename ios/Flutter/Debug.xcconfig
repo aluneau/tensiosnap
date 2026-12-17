@@ -1,1 +1,3 @@
 #include "Generated.xcconfig"
+// Required by ML Kit (static frameworks with Objective-C categories).
+OTHER_LDFLAGS=$(inherited) -ObjC
