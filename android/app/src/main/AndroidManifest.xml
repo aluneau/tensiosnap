@@ -3,7 +3,7 @@
     <!-- Added by the camera plugin; this app never records sound. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
     <application
-        android:label="tension"
+        android:label="TensioSnap"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

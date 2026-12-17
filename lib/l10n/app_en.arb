@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Tension",
+  "appTitle": "TensioSnap",
   "@appTitle": {"description": "Application title"},
   "newMeasurement": "New measurement",
   "results": "Results",
@@ -71,6 +71,6 @@
   "scanType": "Type the values",
   "scanPhoto": "Take a photo",
   "scanLight": "Light",
-  "scanDenied": "Tension may not use the camera. Allow it in the phone's settings, or type the values.",
+  "scanDenied": "TensioSnap may not use the camera. Allow it in the phone's settings, or type the values.",
   "scanUnavailable": "The camera is not available. You can type the values."
 }

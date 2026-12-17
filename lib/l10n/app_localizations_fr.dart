@@ -10,7 +10,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'Tension';
+  String get appTitle => 'TensioSnap';
 
   @override
   String get newMeasurement => 'Nouvelle mesure';
@@ -242,7 +242,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scanDenied =>
-      'Tension n\'a pas accès à l\'appareil photo. Autorisez-le dans les réglages du téléphone, ou saisissez les valeurs.';
+      'TensioSnap n\'a pas accès à l\'appareil photo. Autorisez-le dans les réglages du téléphone, ou saisissez les valeurs.';
 
   @override
   String get scanUnavailable =>

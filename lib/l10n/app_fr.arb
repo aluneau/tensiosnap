@@ -1,6 +1,6 @@
 {
   "@@locale": "fr",
-  "appTitle": "Tension",
+  "appTitle": "TensioSnap",
   "newMeasurement": "Nouvelle mesure",
   "results": "Résultats",
   "latestReading": "Dernière mesure",
@@ -61,6 +61,6 @@
   "scanType": "Saisir les valeurs",
   "scanPhoto": "Prendre une photo",
   "scanLight": "Lumière",
-  "scanDenied": "Tension n'a pas accès à l'appareil photo. Autorisez-le dans les réglages du téléphone, ou saisissez les valeurs.",
+  "scanDenied": "TensioSnap n'a pas accès à l'appareil photo. Autorisez-le dans les réglages du téléphone, ou saisissez les valeurs.",
   "scanUnavailable": "L'appareil photo n'est pas disponible. Vous pouvez saisir les valeurs."
 }

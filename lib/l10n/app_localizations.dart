@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application title
   ///
   /// In en, this message translates to:
-  /// **'Tension'**
+  /// **'TensioSnap'**
   String get appTitle;
 
   /// No description provided for @newMeasurement.
@@ -467,7 +467,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanDenied.
   ///
   /// In en, this message translates to:
-  /// **'Tension may not use the camera. Allow it in the phone\'s settings, or type the values.'**
+  /// **'TensioSnap may not use the camera. Allow it in the phone\'s settings, or type the values.'**
   String get scanDenied;
 
   /// No description provided for @scanUnavailable.

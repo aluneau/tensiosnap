@@ -1,4 +1,4 @@
-# Tension — blood-pressure tracker (Flutter, Android + iOS)
+# TensioSnap — blood-pressure tracker (Flutter, Android + iOS)
 
 ## Decisions (from the grilling session, 2026-12-17)
 

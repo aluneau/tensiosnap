@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Tension';
+  String get appTitle => 'TensioSnap';
 
   @override
   String get newMeasurement => 'New measurement';
@@ -239,7 +239,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanDenied =>
-      'Tension may not use the camera. Allow it in the phone\'s settings, or type the values.';
+      'TensioSnap may not use the camera. Allow it in the phone\'s settings, or type the values.';
 
   @override
   String get scanUnavailable =>
