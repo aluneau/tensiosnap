@@ -248,4 +248,66 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get medicalNotice =>
       'TensioSnap est un carnet de suivi. L\'application ne mesure pas la tension : il vous faut un tensiomètre. Ce n\'est pas un dispositif médical et elle ne permet pas de diagnostiquer, traiter, guérir ou prévenir une maladie.\n\nComparez toujours les chiffres lus par l\'application avec ceux de votre tensiomètre. Pour tout avis médical, diagnostic ou traitement, consultez un professionnel de santé.';
+
+  @override
+  String get exportAll => 'Exporter toutes les mesures';
+
+  @override
+  String get importCsv => 'Importer un CSV';
+
+  @override
+  String get importAction => 'Importer';
+
+  @override
+  String get close => 'Fermer';
+
+  @override
+  String importNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouvelles mesures à ajouter.',
+      one: '1 nouvelle mesure à ajouter.',
+      zero: 'Aucune nouvelle mesure dans ce fichier.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count mesures sont déjà dans l\'application et ne changeront pas.',
+      one: '1 mesure est déjà dans l\'application et ne changera pas.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importBad(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lignes illisibles seront ignorées (lignes $lines).',
+      one: '1 ligne illisible sera ignorée (ligne $lines).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mesures importées',
+      one: '1 mesure importée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importNotAnExport =>
+      'Ce fichier n\'est pas un export de TensioSnap.';
 }

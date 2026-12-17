@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/csv_exporter.dart';
+import '../data/csv_importer.dart';
 import '../l10n/app_localizations.dart';
 import '../models/reading.dart';
 import '../state/providers.dart';
@@ -12,23 +15,94 @@ import 'widgets/bp_chart.dart';
 class ResultsScreen extends ConsumerWidget {
   const ResultsScreen({super.key});
 
-  Future<void> _export(BuildContext buttonContext, WidgetRef ref) async {
+  /// Exports the period on screen, or everything if [all].
+  Future<void> _export(
+    BuildContext buttonContext,
+    WidgetRef ref, {
+    bool all = false,
+  }) async {
     final l10n = AppLocalizations.of(buttonContext)!;
     final messenger = ScaffoldMessenger.of(buttonContext);
-    final readings = ref.read(readingsForPeriodProvider).value ?? const [];
-    if (readings.isEmpty) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.nothingToExport)));
-      return;
-    }
     Rect? origin;
     final box = buttonContext.findRenderObject();
     if (box is RenderBox && box.hasSize) {
       origin = box.localToGlobal(Offset.zero) & box.size;
     }
     try {
+      final readings = all
+          ? await (await ref.read(readingRepositoryProvider.future)).getAll()
+          : ref.read(readingsForPeriodProvider).value ?? const <Reading>[];
+      if (readings.isEmpty) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(all ? l10n.noReadingsYet : l10n.nothingToExport),
+          ),
+        );
+        return;
+      }
       await exportAndShare(readings, sharePositionOrigin: origin);
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.errorGeneric('$e'))));
+    }
+  }
+
+  Future<void> _import(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    void say(String text) =>
+        messenger.showSnackBar(SnackBar(content: Text(text)));
+    try {
+      final file = await ref.read(filePickerProvider)();
+      if (file == null) return;
+      // Thousands of readings fit in 1 MB: anything larger is another file.
+      if (await file.length() > 5 * 1024 * 1024) throw NotAnExportException();
+      final import = parseReadingsCsv(
+        utf8.decode(await file.readAsBytes(), allowMalformed: true),
+      );
+      final repo = await ref.read(readingRepositoryProvider.future);
+      final added = await repo.withoutDuplicates(import.readings);
+      if (!context.mounted) return;
+
+      final known = import.readings.length - added.length;
+      final bad = import.badLines;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.importCsv),
+          content: Text(
+            [
+              l10n.importNew(added.length),
+              if (known > 0) l10n.importKnown(known),
+              if (bad.isNotEmpty)
+                l10n.importBad(
+                  bad.length,
+                  '${bad.take(5).join(', ')}${bad.length > 5 ? '…' : ''}',
+                ),
+            ].join('\n\n'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(added.isEmpty ? l10n.close : l10n.cancel),
+            ),
+            if (added.isNotEmpty)
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(l10n.importAction),
+              ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+      await repo.insertAll(added);
+      ref.read(readingsVersionProvider.notifier).bump();
+      // The imported readings may be older than the period on screen.
+      ref.read(periodProvider.notifier).select(Period.all);
+      say(l10n.importDone(added.length));
+    } on NotAnExportException {
+      say(l10n.importNotAnExport);
+    } catch (e) {
+      say(l10n.errorGeneric('$e'));
     }
   }
 
@@ -55,6 +129,22 @@ class ResultsScreen extends ConsumerWidget {
               tooltip: l10n.exportCsv,
               icon: const Icon(Icons.ios_share),
               onPressed: () => _export(buttonContext, ref),
+            ),
+          ),
+          Builder(
+            builder: (buttonContext) => PopupMenuButton<VoidCallback>(
+              key: const Key('moreButton'),
+              onSelected: (action) => action(),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: () => _export(buttonContext, ref, all: true),
+                  child: Text(l10n.exportAll),
+                ),
+                PopupMenuItem(
+                  value: () => _import(buttonContext, ref),
+                  child: Text(l10n.importCsv),
+                ),
+              ],
             ),
           ),
         ],

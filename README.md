@@ -12,7 +12,7 @@ A blood-pressure logbook for iPhone and Android that reads the monitor with the 
 
 - Point the phone at the monitor: values appear over the display as they are confirmed, from 1/3 to 3/3.
 - Check the values, choose the left or right arm, add a note if you like.
-- Chart, averages for each arm, and CSV export.
+- Chart, averages for each arm, and CSV export and import.
 - Readings stay on the phone. No account, no ads. [Privacy policy](docs/privacy/en.md) ([français](docs/privacy/fr.md))
 
 **Not a medical device.** TensioSnap does not measure blood pressure and does not diagnose, treat, cure or prevent any medical condition. Always compare the values with your monitor, and consult a healthcare professional for medical advice.

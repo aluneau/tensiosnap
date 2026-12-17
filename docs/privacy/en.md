@@ -21,7 +21,7 @@ The camera is used to read the numbers on your blood-pressure monitor. Live imag
 
 Your readings leave the app only in these cases:
 
-- You export a CSV file and choose where to send it. The service you choose then handles it under its own policy. A temporary copy of the file stays in the app's private storage until the phone clears it or you remove the app.
+- You export a CSV file and choose where to send it. The service you choose then handles it under its own policy. If you import a CSV file, the app reads it on the phone. A temporary copy of exported and imported files stays in the app's private storage until the phone clears it or you remove the app.
 - Your phone's own backup (iCloud or Google) is turned on. It may include the app's data, under Apple's or Google's policy.
 
 ## Google ML Kit

@@ -21,7 +21,7 @@ L'appareil photo sert à lire les chiffres affichés par votre tensiomètre. Les
 
 Vos mesures ne sortent de l'application que dans ces cas :
 
-- Vous exportez un fichier CSV et choisissez où l'envoyer. Le service choisi le traite alors selon sa propre politique. Une copie temporaire du fichier reste dans l'espace privé de l'application jusqu'à ce que le téléphone l'efface ou que vous supprimiez l'application.
+- Vous exportez un fichier CSV et choisissez où l'envoyer. Le service choisi le traite alors selon sa propre politique. Si vous importez un fichier CSV, l'application le lit sur le téléphone. Une copie temporaire des fichiers exportés et importés reste dans l'espace privé de l'application jusqu'à ce que le téléphone l'efface ou que vous supprimiez l'application.
 - La sauvegarde de votre téléphone (iCloud ou Google) est activée. Elle peut inclure les données de l'application, selon la politique d'Apple ou de Google.
 
 ## Google ML Kit

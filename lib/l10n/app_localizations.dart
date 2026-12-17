@@ -475,6 +475,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TensioSnap is a logbook. It does not measure blood pressure: you need a blood-pressure monitor. It is not a medical device and does not diagnose, treat, cure or prevent any medical condition.\n\nAlways compare the numbers read by the app with those on your monitor. Ask a healthcare professional for any medical advice, diagnosis or treatment.'**
   String get medicalNotice;
+
+  /// No description provided for @exportAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Export all readings'**
+  String get exportAll;
+
+  /// No description provided for @importCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from CSV'**
+  String get importCsv;
+
+  /// No description provided for @importAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importAction;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @importNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No new readings in this file.} =1{1 new reading to add.} other{{count} new readings to add.}}'**
+  String importNew(int count);
+
+  /// No description provided for @importKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 reading is already in the app and will be left as is.} other{{count} readings are already in the app and will be left as is.}}'**
+  String importKnown(int count);
+
+  /// No description provided for @importBad.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line cannot be read and will be skipped (line {lines}).} other{{count} lines cannot be read and will be skipped (lines {lines}).}}'**
+  String importBad(int count, String lines);
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 reading imported} other{{count} readings imported}}'**
+  String importDone(int count);
+
+  /// No description provided for @importNotAnExport.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a TensioSnap export.'**
+  String get importNotAnExport;
 }
 
 class _AppLocalizationsDelegate

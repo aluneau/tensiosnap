@@ -14,7 +14,7 @@ YOUR LOG
 • Date, time, left or right arm, and an optional note
 • Chart over 7, 30 or 90 days, or all your readings
 • Averages, overall and for each arm
-• CSV export, to open in a spreadsheet or share with your doctor
+• CSV export, to open in a spreadsheet or share with your doctor, and CSV import to restore your log
 
 PRIVATE
 • Your readings stay on your phone

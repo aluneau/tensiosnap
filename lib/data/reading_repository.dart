@@ -56,6 +56,33 @@ class ReadingRepository {
     return reading.copyWith(id: id);
   }
 
+  /// The [readings] that are not stored yet. Exports have no milliseconds, so
+  /// times are compared to the second; notes are ignored.
+  Future<List<Reading>> withoutDuplicates(List<Reading> readings) async {
+    (int, int, int, int, Arm) key(Reading r) => (
+      r.takenAt.millisecondsSinceEpoch ~/ 1000,
+      r.systolic,
+      r.diastolic,
+      r.pulse,
+      r.arm,
+    );
+    final known = {for (final r in await getAll()) key(r)};
+    return [
+      for (final r in readings)
+        if (known.add(key(r))) r,
+    ];
+  }
+
+  /// Inserts all [readings], or none if one fails.
+  Future<void> insertAll(List<Reading> readings) =>
+      _db.transaction((txn) async {
+        final batch = txn.batch();
+        for (final r in readings) {
+          batch.insert(table, r.toMap()..remove('id'));
+        }
+        await batch.commit(noResult: true);
+      });
+
   /// Updates an existing reading (must have an id). Returns rows affected.
   Future<int> update(Reading reading) {
     final id = reading.id;

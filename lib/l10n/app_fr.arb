@@ -62,5 +62,14 @@
   "scanDenied": "TensioSnap n'a pas accès à l'appareil photo. Autorisez-le dans les réglages du téléphone, ou saisissez les valeurs.",
   "scanUnavailable": "L'appareil photo n'est pas disponible. Vous pouvez saisir les valeurs.",
   "about": "À propos et confidentialité",
-  "medicalNotice": "TensioSnap est un carnet de suivi. L'application ne mesure pas la tension : il vous faut un tensiomètre. Ce n'est pas un dispositif médical et elle ne permet pas de diagnostiquer, traiter, guérir ou prévenir une maladie.\n\nComparez toujours les chiffres lus par l'application avec ceux de votre tensiomètre. Pour tout avis médical, diagnostic ou traitement, consultez un professionnel de santé."
+  "medicalNotice": "TensioSnap est un carnet de suivi. L'application ne mesure pas la tension : il vous faut un tensiomètre. Ce n'est pas un dispositif médical et elle ne permet pas de diagnostiquer, traiter, guérir ou prévenir une maladie.\n\nComparez toujours les chiffres lus par l'application avec ceux de votre tensiomètre. Pour tout avis médical, diagnostic ou traitement, consultez un professionnel de santé.",
+  "exportAll": "Exporter toutes les mesures",
+  "importCsv": "Importer un CSV",
+  "importAction": "Importer",
+  "close": "Fermer",
+  "importNew": "{count, plural, =0{Aucune nouvelle mesure dans ce fichier.} =1{1 nouvelle mesure à ajouter.} other{{count} nouvelles mesures à ajouter.}}",
+  "importKnown": "{count, plural, =1{1 mesure est déjà dans l'application et ne changera pas.} other{{count} mesures sont déjà dans l'application et ne changeront pas.}}",
+  "importBad": "{count, plural, =1{1 ligne illisible sera ignorée (ligne {lines}).} other{{count} lignes illisibles seront ignorées (lignes {lines}).}}",
+  "importDone": "{count, plural, =1{1 mesure importée} other{{count} mesures importées}}",
+  "importNotAnExport": "Ce fichier n'est pas un export de TensioSnap."
 }

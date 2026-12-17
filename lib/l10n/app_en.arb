@@ -72,5 +72,18 @@
   "scanDenied": "TensioSnap may not use the camera. Allow it in the phone's settings, or type the values.",
   "scanUnavailable": "The camera is not available. You can type the values.",
   "about": "About and privacy",
-  "medicalNotice": "TensioSnap is a logbook. It does not measure blood pressure: you need a blood-pressure monitor. It is not a medical device and does not diagnose, treat, cure or prevent any medical condition.\n\nAlways compare the numbers read by the app with those on your monitor. Ask a healthcare professional for any medical advice, diagnosis or treatment."
+  "medicalNotice": "TensioSnap is a logbook. It does not measure blood pressure: you need a blood-pressure monitor. It is not a medical device and does not diagnose, treat, cure or prevent any medical condition.\n\nAlways compare the numbers read by the app with those on your monitor. Ask a healthcare professional for any medical advice, diagnosis or treatment.",
+  "exportAll": "Export all readings",
+  "importCsv": "Import from CSV",
+  "importAction": "Import",
+  "close": "Close",
+  "importNew": "{count, plural, =0{No new readings in this file.} =1{1 new reading to add.} other{{count} new readings to add.}}",
+  "@importNew": {"placeholders": {"count": {"type": "int"}}},
+  "importKnown": "{count, plural, =1{1 reading is already in the app and will be left as is.} other{{count} readings are already in the app and will be left as is.}}",
+  "@importKnown": {"placeholders": {"count": {"type": "int"}}},
+  "importBad": "{count, plural, =1{1 line cannot be read and will be skipped (line {lines}).} other{{count} lines cannot be read and will be skipped (lines {lines}).}}",
+  "@importBad": {"placeholders": {"count": {"type": "int"}, "lines": {"type": "String"}}},
+  "importDone": "{count, plural, =1{1 reading imported} other{{count} readings imported}}",
+  "@importDone": {"placeholders": {"count": {"type": "int"}}},
+  "importNotAnExport": "This file is not a TensioSnap export."
 }

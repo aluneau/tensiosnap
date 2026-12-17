@@ -14,7 +14,7 @@ VOTRE CARNET
 • Date, heure, bras gauche ou droit, et une note facultative
 • Graphique sur 7, 30 ou 90 jours, ou sur toutes vos mesures
 • Moyennes, globales et pour chaque bras
-• Export CSV, à ouvrir dans un tableur ou à transmettre à votre médecin
+• Export CSV, à ouvrir dans un tableur ou à transmettre à votre médecin, et import CSV pour retrouver votre carnet
 
 PRIVÉ
 • Vos mesures restent sur votre téléphone

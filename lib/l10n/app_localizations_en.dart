@@ -245,4 +245,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get medicalNotice =>
       'TensioSnap is a logbook. It does not measure blood pressure: you need a blood-pressure monitor. It is not a medical device and does not diagnose, treat, cure or prevent any medical condition.\n\nAlways compare the numbers read by the app with those on your monitor. Ask a healthcare professional for any medical advice, diagnosis or treatment.';
+
+  @override
+  String get exportAll => 'Export all readings';
+
+  @override
+  String get importCsv => 'Import from CSV';
+
+  @override
+  String get importAction => 'Import';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String importNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new readings to add.',
+      one: '1 new reading to add.',
+      zero: 'No new readings in this file.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importKnown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count readings are already in the app and will be left as is.',
+      one: '1 reading is already in the app and will be left as is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importBad(int count, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines cannot be read and will be skipped (lines $lines).',
+      one: '1 line cannot be read and will be skipped (line $lines).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count readings imported',
+      one: '1 reading imported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importNotAnExport => 'This file is not a TensioSnap export.';
 }

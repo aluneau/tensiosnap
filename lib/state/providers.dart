@@ -1,3 +1,4 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,6 +21,12 @@ final sharedPreferencesProvider = FutureProvider<SharedPreferences>(
 );
 
 final imagePickerProvider = Provider<ImagePicker>((ref) => ImagePicker());
+
+/// Lets the user choose a file to import; null if cancelled. Not filtered by
+/// type: some Android apps do not label CSV files as such.
+final filePickerProvider = Provider<Future<XFile?> Function()>(
+  (ref) => openFile,
+);
 
 /// Bumped after every insert/update/delete so reading lists refetch.
 class ReadingsVersion extends Notifier<int> {
