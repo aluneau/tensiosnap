@@ -1,13 +1,15 @@
-// Draws each screen with invented data for tool/screenshots.sh. The monitor is
-// a drawing, so no personal photo or reading appears in the pictures.
+// Draws each screen for tool/screenshots.sh. The readings are invented, except
+// the scanned one: the script provides a real photo, read by the real reader.
 // The size is fixed (App Store 6.9", without the status bar), whatever the
 // simulator's screen.
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image/image.dart' as img;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -18,16 +20,16 @@ import 'package:tension/l10n/app_localizations.dart';
 import 'package:tension/main.dart';
 import 'package:tension/models/reading.dart';
 import 'package:tension/ocr/ocr_types.dart';
-import 'package:tension/ocr/seven_segment.dart';
+import 'package:tension/scan/frame_reader.dart';
 import 'package:tension/scan/live_scanner.dart';
 import 'package:tension/state/providers.dart';
 import 'package:tension/ui/confirm_screen.dart';
 import 'package:tension/ui/results_screen.dart';
 import 'package:tension/ui/scan_screen.dart';
 
+import '../test/bgra_frame.dart';
+
 const _screen = Size(440, 956);
-const _unit = 190.0;
-const _frame = DisplayFrame(Offset(130, 440), Offset(0, _unit));
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +37,7 @@ Future<void> main() async {
   final docs = await getApplicationDocumentsDirectory();
   final done = File('${docs.path}/shots-done');
   if (done.existsSync()) done.deleteSync();
+  final photo = await File('${docs.path}/monitor.jpeg').readAsBytes();
 
   for (final language in ['en', 'fr']) {
     final repo = await ReadingRepository.create(
@@ -68,7 +71,7 @@ Future<void> main() async {
       (
         'confirm',
         ConfirmScreen(
-          ocrResult: OcrResult.of(122, 79, 68),
+          ocrResult: OcrResult.of(110, 74, 78),
           initialArm: Arm.left,
         ),
       ),
@@ -80,7 +83,9 @@ Future<void> main() async {
           key: UniqueKey(),
           overrides: [
             readingRepositoryProvider.overrideWith((ref) async => repo),
-            liveScannerFactoryProvider.overrideWithValue(_DrawnMonitor.new),
+            liveScannerFactoryProvider.overrideWithValue(
+              () => _PhotoScanner(photo),
+            ),
           ],
           child: FittedBox(
             child: RepaintBoundary(
@@ -103,7 +108,15 @@ Future<void> main() async {
           ),
         ),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 2500));
+      if (name == 'scan') {
+        // The screen closes shortly after showing 3/3.
+        while (!_shows(boundary.currentContext, '3/3')) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      } else {
+        await Future<void>.delayed(const Duration(milliseconds: 2500));
+      }
       final image =
           await (boundary.currentContext!.findRenderObject()!
                   as RenderRepaintBoundary)
@@ -114,6 +127,18 @@ Future<void> main() async {
     }
   }
   await done.writeAsString('done');
+}
+
+bool _shows(BuildContext? context, String text) {
+  var found = false;
+  void visit(Element e) {
+    final w = e.widget;
+    if (w is Text && (w.data ?? '').contains(text)) found = true;
+    if (!found) e.visitChildren(visit);
+  }
+
+  context?.visitChildElements(visit);
+  return found;
 }
 
 class _Single extends StatelessWidget {
@@ -135,154 +160,40 @@ class _Single extends StatelessWidget {
   );
 }
 
-class _DrawnMonitor implements LiveScanner {
+/// Plays one photo as the camera stream, read by the app's real reader.
+class _PhotoScanner implements LiveScanner {
+  _PhotoScanner(this.jpeg);
+
+  final Uint8List jpeg;
+  final _reader = FrameReader();
   final _frames = StreamController<ScanFrame>();
+  late final RawFrame _frame = bgraFrame(img.decodeImage(jpeg)!);
+  bool _disposed = false;
 
   @override
-  Future<void> start() async {
-    var n = 0;
-    Timer.periodic(const Duration(milliseconds: 300), (t) {
-      if (_frames.isClosed) return t.cancel();
-      n++;
-      // SYS and DIA get confirmed; PULSE stays "being checked".
-      _frames.add(
-        ScanFrame(
-          Duration(milliseconds: 300 * n),
-          previewSize,
-          DisplayReading(
-            DisplayFrame(
-              _frame.origin + Offset(n.isEven ? 12 : 0, 0),
-              _frame.down,
-            ),
-            _row(122, 0.31, 0.83, 1.685),
-            _row(79, 1.32, 0.83, 1.07),
-            n < 3 ? _row(68, 2.21, 0.61, 0.775) : _unclear,
-          ),
-        ),
-      );
-    });
+  Future<void> start() async => unawaited(_run());
+
+  Future<void> _run() async {
+    final clock = Stopwatch()..start();
+    while (!_disposed) {
+      final at = clock.elapsed;
+      final display = (await _reader.read(_frame)).display;
+      if (!_disposed) _frames.add(ScanFrame(at, previewSize, display));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    await _reader.dispose();
+    await _frames.close();
   }
-
-  static final _unclear = RowEvidence(
-    best: 68,
-    reject: RowReject.lowMargin,
-    corners: _row(68, 2.21, 0.61, 0.775).corners,
-  );
-
-  static RowEvidence _row(int value, double y, double h, double w) =>
-      RowEvidence(
-        value: value,
-        best: value,
-        corners: [
-          _frame.toImage(2.25 - w, y - h / 2),
-          _frame.toImage(2.25, y - h / 2),
-          _frame.toImage(2.25, y + h / 2),
-          _frame.toImage(2.25 - w, y + h / 2),
-        ],
-      );
 
   @override
   Stream<ScanFrame> get frames => _frames.stream;
   @override
-  Size get previewSize => const Size(720, 1280);
+  Size get previewSize =>
+      Size(_frame.width.toDouble(), _frame.height.toDouble());
   @override
-  Widget buildPreview() => CustomPaint(painter: _MonitorPainter());
+  Widget buildPreview() => Image.memory(jpeg, fit: BoxFit.fill);
   @override
   Future<void> setTorch(bool on) async {}
   @override
-  Future<void> dispose() async => unawaited(_frames.close());
-}
-
-class _MonitorPainter extends CustomPainter {
-  static const _lit = {
-    '2': 'abged', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', //
-    '1': 'bc',
-  };
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = const Color(0xFF8D7B68),
-    );
-    RRect box(double l, double t, double r, double b, double radius) =>
-        RRect.fromLTRBR(l, t, r, b, Radius.circular(radius));
-    canvas
-      ..drawRRect(
-        box(40, 270, 690, 1130, 60),
-        Paint()..color = const Color(0xFFE9EDF1),
-      )
-      ..drawRRect(
-        box(90, 340, 640, 990, 24),
-        Paint()..color = const Color(0xFFB9C0B4),
-      )
-      ..drawRRect(
-        box(250, 1030, 480, 1095, 32),
-        Paint()..color = const Color(0xFF4A6572),
-      );
-    for (final (i, label) in ['SYS', 'DIA', 'PULSE'].indexed) {
-      final p = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: const TextStyle(
-            color: Color(0xFF30352F),
-            fontSize: 32,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      p.paint(
-        canvas,
-        _frame.toImage(0, i.toDouble()) - Offset(0, p.height / 2),
-      );
-    }
-    _digits(canvas, '122', 0.31, 0.83, 0.455, 0.615);
-    _digits(canvas, '79', 1.32, 0.83, 0.455, 0.615);
-    _digits(canvas, '68', 2.21, 0.61, 0.33, 0.445);
-  }
-
-  static void _digits(
-    Canvas c,
-    String text,
-    double cy,
-    double h,
-    double w,
-    double pitch,
-  ) {
-    final paint = Paint()..color = const Color(0xFF232823);
-    for (var i = 0; i < text.length; i++) {
-      final right = 2.25 - (text.length - 1 - i) * pitch;
-      final o = _frame.toImage(right - w, cy - h / 2);
-      final ww = w * _unit, hh = h * _unit, s = ww * 0.2, g = 2.0;
-      void bar(double l, double t, double r, double b) => c.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTRB(o.dx + l, o.dy + t, o.dx + r, o.dy + b),
-          const Radius.circular(4),
-        ),
-        paint,
-      );
-      for (final seg in _lit[text[i]]!.split('')) {
-        switch (seg) {
-          case 'a':
-            bar(s + g, 0, ww - s - g, s);
-          case 'b':
-            bar(ww - s, g, ww, hh / 2 - g);
-          case 'c':
-            bar(ww - s, hh / 2 + g, ww, hh - g);
-          case 'd':
-            bar(s + g, hh - s, ww - s - g, hh);
-          case 'e':
-            bar(0, hh / 2 + g, s, hh - g);
-          case 'f':
-            bar(0, g, s, hh / 2 - g);
-          case 'g':
-            bar(s + g, hh / 2 - s / 2, ww - s - g, hh / 2 + s / 2);
-        }
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_MonitorPainter old) => false;
+  Future<void> dispose() async => _disposed = true;
 }

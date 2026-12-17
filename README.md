@@ -6,9 +6,9 @@ A blood-pressure logbook for iPhone and Android that reads the monitor with the 
 
 | Home | Live scan | Check | Results |
 | --- | --- | --- | --- |
-| <img src="docs/screenshots/en-home.png" width="200" alt="Home screen with the latest reading"> | <img src="docs/screenshots/en-scan.png" width="200" alt="Live scan with two of three values confirmed"> | <img src="docs/screenshots/en-confirm.png" width="200" alt="Form to check the values, arm, date and note"> | <img src="docs/screenshots/en-results.png" width="200" alt="Chart, averages and list of readings"> |
+| <img src="docs/screenshots/en-home.png" width="200" alt="Home screen with the latest reading"> | <img src="docs/screenshots/en-scan.png" width="200" alt="Live scan of a blood-pressure monitor with all three values confirmed"> | <img src="docs/screenshots/en-confirm.png" width="200" alt="Form to check the values, arm, date and note"> | <img src="docs/screenshots/en-results.png" width="200" alt="Chart, averages and list of readings"> |
 
-*Invented readings; the monitor in the scan is a drawing.*
+*The scan is a real photo read by the app; the history is invented.*
 
 - Point the phone at the monitor: values appear over the display as they are confirmed, from 1/3 to 3/3.
 - Check the values, choose the left or right arm, add a note if you like.
@@ -36,7 +36,7 @@ flutter pub get
 flutter run
 flutter analyze
 flutter test
-./tool/screenshots.sh <simulator-udid>   # redraws docs/screenshots
+./tool/screenshots.sh <simulator-udid> <photo.jpeg>   # redraws docs/screenshots
 ```
 
 Some tests use personal photos that are not in the repository; they are skipped without them.
