@@ -203,4 +203,45 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String scanCount(int count) {
+    return '$count/3';
+  }
+
+  @override
+  String get scanCountOk => '3/3 OK';
+
+  @override
+  String get scanAimHint =>
+      'Point the camera at the monitor. SYS, DIA and PULSE must be visible.';
+
+  @override
+  String get scanHoldHint => 'Hold steady…';
+
+  @override
+  String get scanSlowHint =>
+      'Still not complete? Change the angle a little to avoid reflections, or type the values.';
+
+  @override
+  String scanContinue(int count) {
+    return 'Continue with $count/3';
+  }
+
+  @override
+  String get scanType => 'Type the values';
+
+  @override
+  String get scanPhoto => 'Take a photo';
+
+  @override
+  String get scanLight => 'Light';
+
+  @override
+  String get scanDenied =>
+      'Tension may not use the camera. Allow it in the phone\'s settings, or type the values.';
+
+  @override
+  String get scanUnavailable =>
+      'The camera is not available. You can type the values.';
 }

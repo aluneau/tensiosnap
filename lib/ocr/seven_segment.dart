@@ -4,6 +4,7 @@ import 'dart:ui' show Offset, Rect;
 
 import 'package:image/image.dart' as img;
 
+import 'luma_image.dart';
 import 'ocr_types.dart';
 
 /// Reads the LCD digits of an Omron upper-arm monitor.
@@ -143,37 +144,71 @@ const _minMargin = 0.2;
 /// segment is worth 2.
 const _minLead = 0.5;
 
+/// Why a row has no [RowEvidence.value].
+enum RowReject { none, blank, noFit, lowMargin, lowLead, outOfRange }
+
+/// What one picture says about one row of digits.
+class RowEvidence {
+  const RowEvidence({
+    this.value,
+    this.best,
+    this.margin = 0,
+    this.lead = 0,
+    this.reject = RowReject.none,
+    this.corners = const [],
+  });
+
+  /// The number, only when it is clear-cut and plausible.
+  final int? value;
+
+  /// The best guess, even when it was rejected.
+  final int? best;
+  final double margin, lead;
+  final RowReject reject;
+
+  /// Outline of the digits in picture coordinates, clockwise from top left.
+  /// Empty without a [best] guess.
+  final List<Offset> corners;
+
+  bool get isBlank => reject == RowReject.blank || reject == RowReject.noFit;
+}
+
+/// What one picture says about the whole display.
+class DisplayReading {
+  const DisplayReading(this.frame, this.sys, this.dia, this.pulse);
+
+  final DisplayFrame frame;
+  final RowEvidence sys, dia, pulse;
+
+  List<RowEvidence> get rows => [sys, dia, pulse];
+}
+
 /// Decodes the digits of [photo], located by the labels in [elements].
 /// Returns null when the labels are not found.
-OcrResult? readSevenSegment(img.Image photo, List<OcrElement> elements) {
+DisplayReading? readDisplay(LumaImage photo, List<OcrElement> elements) {
   final frame = locateDisplay(elements);
   if (frame == null) return null;
   final ink = _inkMap(photo, frame);
-  final values = [for (final row in _rows) _readRow(ink, row)];
-
-  int? inRange(int? v, int min, int max) =>
-      v != null && v >= min && v <= max ? v : null;
-  var sys = inRange(values[0], kSysMin, kSysMax);
-  var dia = inRange(values[1], kDiaMin, kDiaMax);
-  final pulse = inRange(values[2], kPulseMin, kPulseMax);
-  if (sys != null && dia != null && sys <= dia) sys = dia = null;
-
-  final found = [sys, dia, pulse].where((v) => v != null).length;
-  return OcrResult(
-    systolic: sys,
-    diastolic: dia,
-    pulse: pulse,
-    confidence: switch (found) {
-      3 => OcrConfidence.high,
-      0 => OcrConfidence.none,
-      _ => OcrConfidence.partial,
-    },
+  return DisplayReading(
+    frame,
+    _readRow(ink, _rows[0], frame, kSysMin, kSysMax),
+    _readRow(ink, _rows[1], frame, kDiaMin, kDiaMax),
+    _readRow(ink, _rows[2], frame, kPulseMin, kPulseMax),
   );
+}
+
+/// [readDisplay] for a single photo.
+OcrResult? readSevenSegment(img.Image photo, List<OcrElement> elements) {
+  final reading = readDisplay(PackageImageLuma(photo), elements);
+  if (reading == null) return null;
+  var sys = reading.sys.value, dia = reading.dia.value;
+  if (sys != null && dia != null && sys <= dia) sys = dia = null;
+  return OcrResult.of(sys, dia, reading.pulse.value);
 }
 
 /// Straightens the display and returns, per pixel, how much darker it is than
 /// its surroundings. Being relative, it ignores shadows and reflections.
-Float64List _inkMap(img.Image photo, DisplayFrame frame) {
+Float64List _inkMap(LumaImage photo, DisplayFrame frame) {
   final gray = Float64List(_mapWidth * _mapHeight);
   // Average a small grid per output pixel to avoid aliasing.
   final sub = (frame.down.distance / _scale).ceil().clamp(1, 6);
@@ -186,12 +221,10 @@ Float64List _inkMap(img.Image photo, DisplayFrame frame) {
             _left + (x + (i + 0.5) / sub) / _scale,
             _top + (y + (j + 0.5) / sub) / _scale,
           );
-          sum += photo
-              .getPixel(
-                p.dx.round().clamp(0, photo.width - 1),
-                p.dy.round().clamp(0, photo.height - 1),
-              )
-              .luminance;
+          sum += photo.lumaAt(
+            p.dx.round().clamp(0, photo.width - 1),
+            p.dy.round().clamp(0, photo.height - 1),
+          );
         }
       }
       gray[y * _mapWidth + x] = sum / (sub * sub);
@@ -231,11 +264,18 @@ Float64List _filter(
 }
 
 /// Slides the digit layout around its expected place, keeps the best fit and
-/// returns the number there, or null if it is not clear-cut.
-int? _readRow(Float64List rawInk, _Row row) {
+/// returns the number there; its value is null if it is not clear-cut.
+RowEvidence _readRow(
+  Float64List rawInk,
+  _Row row,
+  DisplayFrame frame,
+  int min,
+  int max,
+) {
   final ink = _threshold(rawInk, row);
-  if (ink == null) return null;
-  final candidates = <int, ({double score, double margin})>{};
+  if (ink == null) return const RowEvidence(reject: RowReject.blank);
+  final candidates =
+      <int, ({double score, double margin, List<double> place})>{};
   for (var zoom = 0.9; zoom <= 1.101; zoom += 0.05) {
     for (var shear = -0.08; shear <= 0.081; shear += 0.04) {
       for (var dy = -0.15; dy <= 0.151; dy += 0.03) {
@@ -245,22 +285,49 @@ int? _readRow(Float64List rawInk, _Row row) {
           if (fit.margin < 0.1) continue;
           final known = candidates[fit.value];
           if (known == null || fit.score > known.score) {
-            candidates[fit.value] = (score: fit.score, margin: fit.margin);
+            candidates[fit.value] = (
+              score: fit.score,
+              margin: fit.margin,
+              place: [dx, dy, zoom, shear],
+            );
           }
         }
       }
     }
   }
-  if (candidates.isEmpty) return null;
+  if (candidates.isEmpty) return const RowEvidence(reject: RowReject.noFit);
   final ranked = candidates.entries.toList()
     ..sort((a, b) => b.value.score.compareTo(a.value.score));
-  final best = ranked.first;
-  if (best.value.margin < _minMargin) return null;
-  if (ranked.length > 1 &&
-      best.value.score - ranked[1].value.score < _minLead) {
-    return null;
-  }
-  return best.key;
+  final MapEntry(key: number, value: best) = ranked.first;
+  final lead = ranked.length > 1
+      ? best.score - ranked[1].value.score
+      : double.maxFinite;
+  final reject = best.margin < _minMargin
+      ? RowReject.lowMargin
+      : lead < _minLead
+      ? RowReject.lowLead
+      : number < min || number > max
+      ? RowReject.outOfRange
+      : RowReject.none;
+
+  final [dx, dy, zoom, shear] = best.place;
+  final digits = number >= 100 ? 3 : 2;
+  final right = _digitsRight + dx;
+  final left = right - (row.width + (digits - 1) * row.pitch) * zoom;
+  final h = row.height * zoom, cy = row.centerY + dy, lean = shear * h / 2;
+  return RowEvidence(
+    value: reject == RowReject.none ? number : null,
+    best: number,
+    margin: best.margin,
+    lead: lead,
+    reject: reject,
+    corners: [
+      frame.toImage(left + lean, cy - h / 2),
+      frame.toImage(right + lean, cy - h / 2),
+      frame.toImage(right - lean, cy + h / 2),
+      frame.toImage(left - lean, cy + h / 2),
+    ],
+  );
 }
 
 /// Turns the ink map into 0 (background) … 1 (ink), relative to the darkest

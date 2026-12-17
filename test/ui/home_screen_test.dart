@@ -46,6 +46,8 @@ void main() {
 
     await tester.tap(find.text('New measurement'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Take a photo'));
+    await tester.pumpAndSettle();
     expect(scanner.scannedPaths, ['/nonexistent/photo.jpg']);
     expect(find.byType(ConfirmScreen), findsOneWidget);
     expect(find.text('123'), findsOneWidget);
@@ -70,6 +72,8 @@ void main() {
       home: const HomeScreen(),
     );
     await tester.tap(find.text('New measurement'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Take a photo'));
     await tester.pumpAndSettle();
     expect(picker.calls, 1);
     expect(scanner.scannedPaths, isEmpty);

@@ -12,6 +12,7 @@ import '../state/scanner.dart';
 import 'confirm_screen.dart';
 import 'format.dart';
 import 'results_screen.dart';
+import 'scan_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -24,6 +25,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _scanning = false;
 
   Future<void> _newMeasurement() async {
+    final outcome = await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<ScanOutcome>(builder: (_) => const ScanScreen()));
+    if (!mounted) return;
+    switch (outcome) {
+      case null:
+        return;
+      case ScanValues(:final result):
+        await _confirm(result);
+      case ScanTakePhoto():
+        await _readPhoto();
+    }
+  }
+
+  Future<void> _readPhoto() async {
     final picker = ref.read(imagePickerProvider);
     final XFile? photo;
     try {
@@ -47,7 +63,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     // Photos are not kept after OCR (fire and forget).
     _deletePhoto(photo.path);
+    if (!mounted) return;
+    setState(() => _scanning = false);
+    await _confirm(result);
+  }
 
+  Future<void> _confirm(OcrResult result) async {
     Arm arm;
     try {
       arm = await ref.read(lastArmProvider.future);
@@ -55,7 +76,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       arm = Arm.left;
     }
     if (!mounted) return;
-    setState(() => _scanning = false);
 
     await Navigator.of(context).push(
       MaterialPageRoute<void>(

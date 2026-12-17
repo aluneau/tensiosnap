@@ -59,5 +59,18 @@
   "hoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
   "@hoursAgo": {"placeholders": {"count": {"type": "int"}}},
   "daysAgo": "{count, plural, =1{Yesterday} other{{count} days ago}}",
-  "@daysAgo": {"placeholders": {"count": {"type": "int"}}}
+  "@daysAgo": {"placeholders": {"count": {"type": "int"}}},
+  "scanCount": "{count}/3",
+  "@scanCount": {"placeholders": {"count": {"type": "int"}}},
+  "scanCountOk": "3/3 OK",
+  "scanAimHint": "Point the camera at the monitor. SYS, DIA and PULSE must be visible.",
+  "scanHoldHint": "Hold steady…",
+  "scanSlowHint": "Still not complete? Change the angle a little to avoid reflections, or type the values.",
+  "scanContinue": "Continue with {count}/3",
+  "@scanContinue": {"placeholders": {"count": {"type": "int"}}},
+  "scanType": "Type the values",
+  "scanPhoto": "Take a photo",
+  "scanLight": "Light",
+  "scanDenied": "Tension may not use the camera. Allow it in the phone's settings, or type the values.",
+  "scanUnavailable": "The camera is not available. You can type the values."
 }

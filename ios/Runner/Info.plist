@@ -32,7 +32,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Tension uses the camera to photograph your blood-pressure monitor and read the values.</string>
+	<string>Tension uses the camera to read the values on your blood-pressure monitor.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Tension may access your photo library to read values from a photo of your blood-pressure monitor.</string>
 	<key>UIApplicationSceneManifest</key>

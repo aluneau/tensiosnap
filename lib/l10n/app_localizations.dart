@@ -409,6 +409,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Yesterday} other{{count} days ago}}'**
   String daysAgo(int count);
+
+  /// No description provided for @scanCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/3'**
+  String scanCount(int count);
+
+  /// No description provided for @scanCountOk.
+  ///
+  /// In en, this message translates to:
+  /// **'3/3 OK'**
+  String get scanCountOk;
+
+  /// No description provided for @scanAimHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the monitor. SYS, DIA and PULSE must be visible.'**
+  String get scanAimHint;
+
+  /// No description provided for @scanHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold steady…'**
+  String get scanHoldHint;
+
+  /// No description provided for @scanSlowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Still not complete? Change the angle a little to avoid reflections, or type the values.'**
+  String get scanSlowHint;
+
+  /// No description provided for @scanContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with {count}/3'**
+  String scanContinue(int count);
+
+  /// No description provided for @scanType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the values'**
+  String get scanType;
+
+  /// No description provided for @scanPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get scanPhoto;
+
+  /// No description provided for @scanLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get scanLight;
+
+  /// No description provided for @scanDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Tension may not use the camera. Allow it in the phone\'s settings, or type the values.'**
+  String get scanDenied;
+
+  /// No description provided for @scanUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is not available. You can type the values.'**
+  String get scanUnavailable;
 }
 
 class _AppLocalizationsDelegate

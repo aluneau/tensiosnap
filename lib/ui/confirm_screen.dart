@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../models/reading.dart';
 import '../ocr/ocr_types.dart';
+import '../scan/scan_log.dart';
 import '../state/providers.dart';
 import '../state/reading_validation.dart';
 import 'format.dart';
@@ -152,6 +153,10 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
         await repo.update(reading);
       } else {
         await repo.insert(reading);
+        ScanLog.add({
+          'saved': [reading.systolic, reading.diastolic, reading.pulse],
+        });
+        await ScanLog.close();
         await ref.read(lastArmProvider.notifier).set(reading.arm);
       }
       ref.read(readingsVersionProvider.notifier).bump();

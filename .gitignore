@@ -51,3 +51,5 @@ app.*.map.json
 # Personal sample photos (health data)
 pictures/
 integration_test/*.g.dart
+# Scan logs copied from a phone (health data)
+scan_diag/

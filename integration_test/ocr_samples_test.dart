@@ -14,7 +14,9 @@ import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:tension/ocr/mlkit_reader.dart';
 import 'package:tension/ocr/ocr_types.dart';
+import 'package:tension/scan/frame_reader.dart';
 
+import '../test/bgra_frame.dart';
 import 'sample_photos.g.dart';
 
 const expected = <String, (int, int, int)>{
@@ -59,6 +61,27 @@ void main() {
         expect((result.systolic, result.diastolic, result.pulse), want);
       });
     }
+  }
+
+  // The same photos as raw 720p camera frames, with padded rows like iOS.
+  for (final entry in samplePhotosBase64.entries) {
+    testWidgets('FRAME ${entry.key}', (tester) async {
+      final frame = bgraFrame(img.decodeImage(base64Decode(entry.value))!);
+      final frames = FrameReader();
+      final (:elements, :display) = (await tester.runAsync(
+        () => frames.read(frame),
+      ))!;
+      await frames.dispose();
+      final got = (
+        display?.sys.value,
+        display?.dia.value,
+        display?.pulse.value,
+      );
+      // ignore: avoid_print
+      print('OCR_FRAME ${entry.key} -> $got (${elements.length} texts)');
+      final want = expected[entry.key];
+      if (want != null) expect(got, want);
+    });
   }
 
   for (final entry in samplePhotosBase64.entries) {

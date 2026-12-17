@@ -49,6 +49,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   image: ^4.13.1
+  camera: ^0.12.2
 
 dev_dependencies:
   flutter_test:

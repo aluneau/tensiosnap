@@ -3,6 +3,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
+import 'scan/camera_live_scanner.dart';
 import 'state/mlkit_scanner.dart';
 import 'ui/home_screen.dart';
 
@@ -11,7 +12,10 @@ Future<void> main() async {
   // Date symbols for every locale, used by intl DateFormat (fr/en).
   await initializeDateFormatting();
   runApp(
-    ProviderScope(overrides: [mlKitScannerOverride], child: const TensionApp()),
+    ProviderScope(
+      overrides: [mlKitScannerOverride, cameraScannerOverride],
+      child: const TensionApp(),
+    ),
   );
 }
 

@@ -38,6 +38,21 @@ class OcrResult {
       pulse = null,
       confidence = OcrConfidence.none;
 
+  /// Confidence follows from how many values were read.
+  factory OcrResult.of(int? systolic, int? diastolic, int? pulse) {
+    final found = [systolic, diastolic, pulse].nonNulls.length;
+    return OcrResult(
+      systolic: systolic,
+      diastolic: diastolic,
+      pulse: pulse,
+      confidence: switch (found) {
+        3 => OcrConfidence.high,
+        0 => OcrConfidence.none,
+        _ => OcrConfidence.partial,
+      },
+    );
+  }
+
   final int? systolic;
   final int? diastolic;
   final int? pulse;

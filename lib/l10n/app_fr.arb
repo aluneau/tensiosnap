@@ -51,5 +51,16 @@
   "justNow": "À l'instant",
   "minutesAgo": "{count, plural, =1{Il y a 1 minute} other{Il y a {count} minutes}}",
   "hoursAgo": "{count, plural, =1{Il y a 1 heure} other{Il y a {count} heures}}",
-  "daysAgo": "{count, plural, =1{Hier} other{Il y a {count} jours}}"
+  "daysAgo": "{count, plural, =1{Hier} other{Il y a {count} jours}}",
+  "scanCount": "{count}/3",
+  "scanCountOk": "3/3 OK",
+  "scanAimHint": "Visez le tensiomètre. SYS, DIA et PULSE doivent être visibles.",
+  "scanHoldHint": "Ne bougez plus…",
+  "scanSlowHint": "Toujours incomplet ? Changez un peu l'angle pour éviter les reflets, ou saisissez les valeurs.",
+  "scanContinue": "Continuer avec {count}/3",
+  "scanType": "Saisir les valeurs",
+  "scanPhoto": "Prendre une photo",
+  "scanLight": "Lumière",
+  "scanDenied": "Tension n'a pas accès à l'appareil photo. Autorisez-le dans les réglages du téléphone, ou saisissez les valeurs.",
+  "scanUnavailable": "L'appareil photo n'est pas disponible. Vous pouvez saisir les valeurs."
 }

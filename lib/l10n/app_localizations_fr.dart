@@ -206,4 +206,45 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String scanCount(int count) {
+    return '$count/3';
+  }
+
+  @override
+  String get scanCountOk => '3/3 OK';
+
+  @override
+  String get scanAimHint =>
+      'Visez le tensiomètre. SYS, DIA et PULSE doivent être visibles.';
+
+  @override
+  String get scanHoldHint => 'Ne bougez plus…';
+
+  @override
+  String get scanSlowHint =>
+      'Toujours incomplet ? Changez un peu l\'angle pour éviter les reflets, ou saisissez les valeurs.';
+
+  @override
+  String scanContinue(int count) {
+    return 'Continuer avec $count/3';
+  }
+
+  @override
+  String get scanType => 'Saisir les valeurs';
+
+  @override
+  String get scanPhoto => 'Prendre une photo';
+
+  @override
+  String get scanLight => 'Lumière';
+
+  @override
+  String get scanDenied =>
+      'Tension n\'a pas accès à l\'appareil photo. Autorisez-le dans les réglages du téléphone, ou saisissez les valeurs.';
+
+  @override
+  String get scanUnavailable =>
+      'L\'appareil photo n\'est pas disponible. Vous pouvez saisir les valeurs.';
 }

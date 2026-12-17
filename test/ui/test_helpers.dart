@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,8 @@ import 'package:tension/data/reading_repository.dart';
 import 'package:tension/l10n/app_localizations.dart';
 import 'package:tension/models/reading.dart';
 import 'package:tension/ocr/ocr_types.dart';
+import 'package:tension/ocr/seven_segment.dart';
+import 'package:tension/scan/live_scanner.dart';
 import 'package:tension/state/providers.dart';
 import 'package:tension/state/scanner.dart';
 
@@ -28,6 +32,57 @@ class FakeScanner implements ReadingScanner {
     scannedPaths.add(imagePath);
     return result;
   }
+}
+
+/// A camera whose frames are sent by the test.
+class FakeLiveScanner implements LiveScanner {
+  FakeLiveScanner({this.denied = false});
+
+  final bool denied;
+  final _frames = StreamController<ScanFrame>.broadcast(sync: true);
+  bool disposed = false;
+  var _now = Duration.zero;
+
+  /// Sends one frame; null values are unreadable rows.
+  void send(int? sys, int? dia, int? pulse) {
+    _now += const Duration(milliseconds: 300);
+    final x = _now.inMilliseconds % 600 == 0 ? 120.0 : 100.0;
+    final frame = DisplayFrame(Offset(x, 300), const Offset(0, 120));
+    RowEvidence row(int i, int? v) => RowEvidence(
+      value: v,
+      best: v,
+      reject: v == null ? RowReject.lowMargin : RowReject.none,
+      corners: [
+        frame.toImage(1.2, i.toDouble()),
+        frame.toImage(2.2, i.toDouble()),
+        frame.toImage(2.2, i + 0.8),
+        frame.toImage(1.2, i + 0.8),
+      ],
+    );
+    _frames.add(
+      ScanFrame(
+        _now,
+        previewSize,
+        DisplayReading(frame, row(0, sys), row(1, dia), row(2, pulse)),
+      ),
+    );
+  }
+
+  @override
+  Future<void> start() async {
+    if (denied) throw CameraDeniedException();
+  }
+
+  @override
+  Stream<ScanFrame> get frames => _frames.stream;
+  @override
+  Size get previewSize => const Size(720, 1280);
+  @override
+  Widget buildPreview() => const SizedBox.expand();
+  @override
+  Future<void> setTorch(bool on) async {}
+  @override
+  Future<void> dispose() async => disposed = true;
 }
 
 class FakeImagePicker extends Fake implements ImagePicker {
@@ -62,7 +117,11 @@ List<Override> baseOverrides(
   ReadingRepository repo, {
   ReadingScanner? scanner,
   ImagePicker? picker,
+  LiveScanner? camera,
 }) => [
+  liveScannerFactoryProvider.overrideWithValue(
+    () => camera ?? FakeLiveScanner(),
+  ),
   readingRepositoryProvider.overrideWith((ref) async => repo),
   readingScannerProvider.overrideWithValue(
     scanner ?? FakeScanner(const OcrResult.empty()),
@@ -79,12 +138,18 @@ Future<void> pumpTestApp(
   Locale locale = const Locale('en'),
   ReadingScanner? scanner,
   ImagePicker? picker,
+  LiveScanner? camera,
   bool pushed = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
   await tester.pumpWidget(
     ProviderScope(
-      overrides: baseOverrides(repo, scanner: scanner, picker: picker),
+      overrides: baseOverrides(
+        repo,
+        scanner: scanner,
+        picker: picker,
+        camera: camera,
+      ),
       child: MaterialApp(
         locale: locale,
         localizationsDelegates: const [
