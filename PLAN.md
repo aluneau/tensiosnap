@@ -33,15 +33,15 @@ lib/
   data/reading_repository.dart  sqflite CRUD + query by period
   data/csv_exporter.dart        List<Reading> -> CSV string (pure) + write file & share
   ocr/ocr_types.dart            OcrElement {text, Rect box}; OcrResult {systolic?, diastolic?, pulse?, confidence}
-  ocr/reading_parser.dart       PURE Dart: List<OcrElement> -> OcrResult (all the smarts, fully unit-tested)
-  ocr/mlkit_reader.dart         thin wrapper: image path -> ML Kit -> List<OcrElement> -> parser
+  ocr/seven_segment.dart        PURE Dart: photo + label positions -> OcrResult (fully unit-tested)
+  ocr/mlkit_reader.dart         thin wrapper: image path -> ML Kit -> label positions -> seven_segment
   state/                        Riverpod providers (repository, readings for period, last-used arm)
   ui/home_screen.dart           latest reading card + big "New measurement" button + nav to results
   ui/confirm_screen.dart        editable SYS/DIA/PULSE, Left/Right toggle (defaults to last used), date/time (default now, editable), note, Save
   ui/results_screen.dart        period chips (7d/30d/90d/all), chart, averages card, readings list, Export button
   ui/widgets/bp_chart.dart      fl_chart line chart + reference lines
 test/
-  reading_parser_test.dart      fixtures that mimic ML Kit output for the 4 sample photos + edge cases
+  seven_segment_test.dart       drawn displays; seven_segment_photos_test.dart uses pictures/ when present
   csv_exporter_test.dart
   reading_repository_test.dart  (sqflite_common_ffi)
 ```
@@ -57,7 +57,11 @@ ML Kit alone read **0 of the 4** sample photos: it finds the printed labels but 
 2. `lib/ocr/seven_segment.dart` uses them to straighten the display, removes shadows and reflections, and checks which
    segments are dark. The digit layout is measured on this Omron model; another monitor needs its own constants.
 3. An unclear row is left empty for the user to type, rather than guessed.
-4. If the labels are not found, the text parser below is used as a fallback, never with `high` confidence.
+4. If the labels are not found, all fields stay empty. Values are never assigned by their position among whatever was
+   read: that put DIA in SYS in real use.
+
+Photos are turned upright (EXIF) before ML Kit and the decoder see them. iPhones store photos sideways plus a tag, and
+ML Kit on iOS reports positions in the sideways pixels.
 
 Check on real photos: `./tool/gen_sample_photos.sh`, then
 `flutter test integration_test/ocr_samples_test.dart -d <device>`.
@@ -65,19 +69,6 @@ Check on real photos: `./tool/gen_sample_photos.sh`, then
 ML Kit on iOS comes through Swift Package Manager and needs two manual settings, both in the repo:
 `ios/Runner/LatinOCRResources.bundle` (the model; match the plugin's `google-mlkit-swiftpm` version when upgrading)
 and the `-ObjC` linker flag in `ios/Flutter/*.xcconfig`. Without them the app crashes at the first photo.
-
-### Fallback text parser strategy
-ML Kit struggles with seven-segment digits, so the parser must be forgiving:
-1. **Normalize confusables** in candidate tokens: `O o D Q → 0`, `l I i | ! → 1`, `Z z → 2`,
-   `S s → 5`, `G b → 6`, `T → 7`, `B → 8`, `g q → 9`; strip spaces inside a token.
-2. **Anchor on labels**: find `SYS`, `DIA`, `PULSE` (fuzzy: `5YS`, `DlA`, `PUL5E`…). For each label take the numeric
-   token whose box vertical centre is closest to the label's and lies to its right.
-3. **Fallback by layout**: if labels are missing, take numeric tokens of 2–3 digits, ignore tiny ones
-   (height < 40 % of the largest), sort by vertical position → top = SYS, middle = DIA, bottom = PULSE.
-4. **Plausibility**: SYS 60–260, DIA 30–160, PULSE 30–220, SYS > DIA. Discard implausible values (leave field empty).
-5. Return confidence: `high` (all 3 found via labels and plausible), `partial`, `none`.
-
-The confirm screen highlights empty or suspicious fields. If OCR finds nothing, the fields are empty and the user types the values.
 
 ### CSV format
 ```
@@ -91,7 +82,7 @@ RFC 4180 quoting; file name `tension_YYYY-MM-DD.csv`; exports the currently sele
    packages, platform setup (camera permission strings in Info.plist, iOS min 15.5 for ML Kit, Android minSdk 21+),
    l10n setup, model, repository, CSV exporter, tests. Must pass `flutter analyze` and `flutter test`.
 2. **Phase 2 — in parallel, disjoint folders:**
-   - **OCR agent**: `lib/ocr/**` + `test/reading_parser_test.dart`.
+   - **OCR agent**: `lib/ocr/**` + its tests.
    - **UI agent**: `lib/ui/**`, `lib/state/**`, `lib/main.dart`, ARB strings. Uses the `OcrResult` interface from phase 1 stubs.
 3. **Phase 3 — integration (me).** `flutter analyze`, `flutter test`, wire-up fixes, then you test on a real phone.
 

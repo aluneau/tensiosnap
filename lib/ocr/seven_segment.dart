@@ -5,7 +5,6 @@ import 'dart:ui' show Offset, Rect;
 import 'package:image/image.dart' as img;
 
 import 'ocr_types.dart';
-import 'reading_parser.dart';
 
 /// Reads the LCD digits of an Omron upper-arm monitor.
 ///
@@ -79,7 +78,7 @@ DisplayFrame? locateDisplay(List<OcrElement> elements) {
         // The small "SYS / DIA" indicator has rows far too close together.
         final labelHeight = rows.first.$2!.height;
         final ratio = unit / labelHeight;
-        if (error > 0.2 || ratio < 3 || ratio > 9) continue;
+        if (error > 0.2 || ratio < 2 || ratio > 9) continue;
         final score = n - error * 2;
         if (score > bestScore) {
           bestScore = score;

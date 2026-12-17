@@ -58,3 +58,8 @@ class OcrResult {
   String toString() =>
       'OcrResult($systolic/$diastolic, pulse: $pulse, ${confidence.name})';
 }
+
+/// Plausible ranges (inclusive). Anything outside is treated as a misread.
+const int kSysMin = 60, kSysMax = 260;
+const int kDiaMin = 30, kDiaMax = 160;
+const int kPulseMin = 30, kPulseMax = 220;

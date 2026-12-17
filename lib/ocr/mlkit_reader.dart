@@ -7,14 +7,14 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import 'package:image/image.dart' as img;
 
 import 'ocr_types.dart';
-import 'reading_parser.dart';
 import 'seven_segment.dart';
 
 /// Reads a photo of the monitor, entirely on the device.
 ///
 /// ML Kit finds the printed labels, then [readSevenSegment] decodes the LCD
-/// digits next to them, which ML Kit itself cannot read. If the labels are not
-/// found, the text ML Kit saw is parsed as a last resort.
+/// digits next to them. ML Kit's own numbers are never used: it misreads LCD
+/// digits, and guessing which value is which from what it did see can put DIA
+/// in SYS. Without labels the result is empty.
 class MlKitReader {
   MlKitReader()
     : _recognizer = TextRecognizer(script: TextRecognitionScript.latin);
@@ -25,14 +25,22 @@ class MlKitReader {
   /// Never throws: any failure yields [OcrResult.empty].
   Future<OcrResult> read(String imagePath) async {
     try {
+      final bytes = await File(imagePath).readAsBytes();
+      final photo = await compute(_decodeUpright, bytes);
+      if (photo == null) return const OcrResult.empty();
+      // ML Kit must get the same upright pixels as the digit decoder. Given the
+      // file, it reports positions in the sensor's sideways pixels on iOS.
       final recognized = await _recognizer.processImage(
-        InputImage.fromFilePath(imagePath),
+        InputImage.fromBitmap(
+          bitmap: photo.getBytes(order: img.ChannelOrder.rgba),
+          width: photo.width,
+          height: photo.height,
+        ),
       );
       final elements = flatten(recognized);
-      final bytes = await File(imagePath).readAsBytes();
       final result =
-          await compute(_decodeDigits, (bytes, elements)) ??
-          _unverified(parseReading(elements));
+          await compute(_readDigits, (photo, elements)) ??
+          const OcrResult.empty();
       if (kDebugMode) {
         // Raw OCR dump: copy these lines into a parser test fixture when a
         // real photo is misread.
@@ -81,21 +89,15 @@ class MlKitReader {
   }
 }
 
-OcrResult? _decodeDigits((Uint8List, List<OcrElement>) input) {
-  final (bytes, elements) = input;
+/// Decodes the file and applies its EXIF orientation: phones store the sensor's
+/// pixels sideways plus a tag saying how to turn them.
+img.Image? _decodeUpright(Uint8List bytes) {
   final photo = img.decodeImage(bytes);
   if (photo == null) return null;
-  // ML Kit reports positions in the upright image.
-  return readSevenSegment(img.bakeOrientation(photo), elements);
+  return img
+      .bakeOrientation(photo)
+      .convert(format: img.Format.uint8, numChannels: 4, alpha: 255);
 }
 
-/// ML Kit misreads LCD digits, so its own numbers are never "high" confidence:
-/// the confirmation screen then asks the user to check them.
-OcrResult _unverified(OcrResult r) => r.confidence == OcrConfidence.high
-    ? OcrResult(
-        systolic: r.systolic,
-        diastolic: r.diastolic,
-        pulse: r.pulse,
-        confidence: OcrConfidence.partial,
-      )
-    : r;
+OcrResult? _readDigits((img.Image, List<OcrElement>) input) =>
+    readSevenSegment(input.$1, input.$2);

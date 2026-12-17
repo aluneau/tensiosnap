@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:tension/ocr/mlkit_reader.dart';
@@ -34,6 +35,31 @@ void main() {
     dir = await getTemporaryDirectory();
   });
   tearDownAll(() => reader.dispose());
+
+  // A phone camera stores the sensor's pixels sideways plus an EXIF tag saying
+  // how to turn them. The samples have no tag, so add one.
+  for (final MapEntry(key: tag, value: angle) in {
+    6: 270,
+    3: 180,
+    8: 90,
+  }.entries) {
+    for (final entry in samplePhotosBase64.entries) {
+      testWidgets('EXIF $tag ${entry.key}', (tester) async {
+        final upright = img.decodeImage(base64Decode(entry.value))!;
+        final raw = img.copyRotate(upright, angle: angle);
+        raw.exif.imageIfd.orientation = tag;
+        final file = File('${dir.path}/exif$tag-${entry.key}');
+        await file.writeAsBytes(img.encodeJpg(raw, quality: 95));
+
+        final result = (await tester.runAsync(() => reader.read(file.path)))!;
+        // ignore: avoid_print
+        print('OCR_EXIF $tag ${entry.key} -> $result');
+        final want = expected[entry.key];
+        if (want == null) return;
+        expect((result.systolic, result.diastolic, result.pulse), want);
+      });
+    }
+  }
 
   for (final entry in samplePhotosBase64.entries) {
     testWidgets('OCR ${entry.key}', (tester) async {
