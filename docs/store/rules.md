@@ -32,8 +32,8 @@ Do not add coloured zones, alerts, risk levels or advice without reviewing this 
 
 ## Before submitting
 
-- [ ] Publisher name and contact e-mail in `docs/privacy/*.md`. The placeholders are visible in the app.
-- [ ] Publish the privacy policy at a public web address.
+- [x] Publisher name and contact e-mail in `docs/privacy/*.md`.
+- [x] Privacy policy at a public web address: https://github.com/aluneau/tensiosnap/blob/main/docs/privacy/en.md and https://github.com/aluneau/tensiosnap/blob/main/docs/privacy/fr.md
 - [ ] Apple Developer and Google Play accounts.
 - [ ] Trademark search for "TensioSnap" (INPI, TMview).
 - [ ] Test scanning, saving and export on a real Android phone (the app builds and starts in an emulator).

@@ -46,4 +46,4 @@ Si cette politique change, la nouvelle version sera publiée avec sa date.
 
 ## Contact
 
-[NOM DE L'ÉDITEUR] – [E-MAIL DE CONTACT]
+Adrien Luneau – adriencom@msn.com
